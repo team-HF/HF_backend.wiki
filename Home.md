@@ -1,1 +1,10 @@
-Welcome to the HF_backend wiki!
+# 인트로
+
+GitHub Wiki를 사용해 백엔드 개발 문서를 작성한다.
+요구사항이나 화면설계서 등은 기획자분께서 작성하기 때문에 여기에 기술하지 않는다. 팀에서 문서화에 사용하는 Notion, Figma 등을 사용한다.
+
+# 협업 도구
+- Figma: 화면 및 기능 정의
+- Notion: 문서화
+- Slack: 소통
+- Discord: 회의
