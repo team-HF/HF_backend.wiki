@@ -72,7 +72,7 @@ CREATE TABLE members
     fitness_objective ENUM ('BULK_UP', 'RUNNING'),        -- 추후 ENUM 값 수정
     fitness_kind      ENUM ('HIGH_STRESS', 'FUNCTIONAL'), -- 추후 ENUM 값 수정
     deleted           BOOLEAN                          DEFAULT FALSE
-) ENGINE = innodb;
+);
 
 CREATE TABLE community
 (
