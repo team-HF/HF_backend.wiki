@@ -1,9 +1,203 @@
 ## 다이어그램
-![HF_ERD](https://github.com/user-attachments/assets/9ddb9f21-d46e-4018-b8a8-21aa83a00204)
+![HF_ERD (2)](https://github.com/user-attachments/assets/c51cfb99-4644-43b0-b472-f709b01f1ead)
 
 ## 테이블 정의서
 
-(작성 예정)
+### 테이블 목록
+
+| No | 관리영역 | 테이블 ID | 테이블명 |
+| --- | --- | --- | --- |
+| 1 | 회원관리, 마이페이지 | members | 회원 |
+| 2 | 매칭 기능 | matching | 매칭 |
+| 3 | 매칭 기능 | review | 리뷰 |
+| 4 | 매칭 기능 | spec | 스펙 |
+| 5 | 커뮤니티 | post | 포스트 (게시글) |
+| 6 | 커뮤니티 | like | 좋아요 |
+| 7 | 커뮤니티 | comment | 댓글 |
+| 8 | 채팅 | chatroom | 채팅방 |
+| 9 | 채팅 | chat_participation | 채팅 참여 |
+| 10 | 채팅 | chat_message | 채팅 메시지 |
+| 11 | 채팅 | read | 읽음 |
+| 12 | 알림 | notification | 알림 |
+
+### members
+
+- 관리영역: 회원관리, 마이페이지
+- 회원의 가입 정보 및 프로필 정보를 표현한 테이블. 프로필과 관련된 칼럼의 경우 기본적으로 모두 필수
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | member_id | 회원 ID | VARCHAR |  | N | PK |  | 소셜 로그인 시 ID가 저장됨 (현재 정책상 소셜 로그인만 지원) |
+| 2 | password | 패스워드 | VARCHAR |  | Y |  |  | 소셜 로그인 시 password는 NULL |
+| 3 | email | 이메일 | VARCHAR |  | N |  |  | 소셜 로그인 시member_id와 동일 |
+| 4 | role | 역할 | ENUM |  | N |  | ROLE_USER | (ROLE_USER, ROLE_ADMIN) |
+| 5 | creation_time | 생성시간 | DATETIME |  | N |  | NOW() |  |
+| 6 | nickname | 닉네임 | VARCHAR | 8 | N |  |  |  |
+| 7 | profile_url | 프로필 사진 URL | VARCHAR |  | Y |  |  | NULL일 경우 기본 프로필 사진  |
+| 8 | address | 주소 | VARCHAR |  | N |  |  | 주소에 대한 것은 좀 더 논의가 필요함 |
+| 9 | birth_date | 생년월일 | DATE |  | N |  |  | 시스템 시간보다 미래일 수 없음 |
+| 10 | gender | 성별 | ENUM |  | N |  |  | MALE, FEMALE |
+| 11 | introduction | 한 줄 소개 | VARCHAR |  | N |  |  | 최대 몇 자인지 논의해야 함 |
+| 12 | fitness_level | 운동 레벨 | ENUM |  | N |  |  | BEGINNER (새싹), ADVANCED (고수) |
+| 13 | companion_style | 운동할 때 주로 누구랑? | ENUM |  | N |  |  | SMALL (소규모형), GROUP (그룹형) |
+| 14 | fitness_eagerness | 운동할 때 나는 평소? | ENUM |  | N |  |  | EAGER (의욕만렙형), LAZY (귀차니즘형) |
+| 15 | fitness_objective | 나의 운동 목적은? | ENUM |  | N |  |  | 벌크업 (BULK_UP), 러닝러닝 (RUNNING) |
+| 16 | fitness_kind | 주로 하고 있는 운동은? | ENUM |  | N |  |  | 고강도 운동 위주 (HIGH_STRESS), 기능성 피트니스 위주 (FUNCTIONAL) |
+| 17 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | 삭제된 레코드인지 여부 |
+
+### matching
+
+- 관리영역: 매칭 기능
+- 운동 고수와 운동 초보 간의 매칭을 나타내는 테이블. is_accepted가 FALSE이면 매칭 신청 상태이고 is_accepted가 TRUE이면 매칭된 상태이다.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | matching_id | 매칭 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | beginner_id | 초심자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 3 | advanced_id | 운동 고수 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 4 | is_accepted | 수락 여부 | BOOLEAN |  | N |  | FALSE |  |
+| 5 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+
+### review
+
+- 관리영역: 매칭 기능, 마이페이지
+- 매칭 대상에 대해 남긴 리뷰
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | review_id | 리뷰 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | reviewer_id | 리뷰어 ID | VARCHAR |  | N | FK[members (member_id)] |  | 리뷰를 남긴 회원 |
+| 3 | reviewee_id | 리뷰이 ID | VARCHAR |  | N | FK[members (member_id)] |  | 리뷰 대상 회원  |
+| 4 | description | 리뷰 내용 | VARCHAR |  | N |  |  | 리뷰 내용 |
+| 5 | creation_time | 리뷰 생성시간 | DATETIME |  | N |  | NOW() |  |
+| 6 | last_modified | 마지막 수정시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
+| 7 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
+| 8 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE |  |
+
+### spec
+
+- 관리영역: 매칭 기능, 마이페이지
+- 회원의 경력 및 수상이력을 나타낸 테이블. 하나의 레코드가 하나의 경력 혹은 수상이력을 나타낸다.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | spec_id | 스펙 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | member_id | 회원 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 3 | start_date | 시작 날짜 | DATE |  | N |  |  | 경력 시작일 (수상 이력일 경우 수상 날짜) |
+| 4 | end_date | 종료 날짜 | DATE |  | Y |  |  | 경력 종료일 (수상 이력일 경우 NULL) |
+| 5 | is_current | 현재 진행 여부 | BOOLEAN |  | N |  |  | 경력이 현재 진행 중일 경우 (수상 이력일 경우 FALSE) |
+| 6 | title | 스펙 타이틀 | VARCHAR |  | N |  |  |  |
+| 7 | description | 상세설명 | VARCHAR |  | N |  |  | 과정명, 체육관명 등 상세설명 |
+| 8 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+
+### post
+
+- 관리영역: 커뮤니티
+- 커뮤니티의 게시글을 저장하는 테이블.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | post_id | 포스트 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | category | 카테고리 | ENUM |  | N |  |  | GYM_RECOMMENDATION (헬스장 추천), EXERCISE_CERTIFICATION (운동 인증), COUNSEL (고민/상담) |
+| 3 | writer_id | 작성자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 4 | content | 내용 | VARCHAR |  | N |  |  |  |
+| 5 | creation_time | 작성 시간 | DATETIME |  | N |  | NOW() |  |
+| 6 | last_modified | 마지막 수정 시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
+| 7 | view_count | 조회수 | BIGINT |  | N |  | 0 |  |
+| 8 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+
+### like
+
+- 관리영역: 커뮤니티
+- 게시글에 대한 “좋아요”를 나타낸 테이블. (좋아요 중복을 방지하기 위해 좋아요 수 칼럼을 post 테이블에 추가하는 대신 like 테이블 정의)
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | like_id | 좋아요 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | member_id | 회원 ID | VARCHAR |  | N | FK [members (member_id)] |  | 좋아요를 누른 회원의 ID |
+| 3 | post_id | 포스트 ID | BIGINT |  | N | FK [post (post_id)] |  | 좋아요가 달린 포스트의 ID |
+| 4 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+
+### comment
+
+- 관리영역: 커뮤니티
+- 게시글에 달린 댓글을 저장하는 테이블.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | comment_id | 댓글 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | post_id | 포스트 ID | BIGINT |  | N | FK [post (post_id)] |  | 댓글이 달린 포스트 |
+| 3 | writer_id | 댓글 작성자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 4 | content | 댓글 내용 | VARCHAR |  | N |  |  |  |
+| 5 | creation_time | 댓글 작성 시간 | DATETIME |  | N |  | NOW() |  |
+| 6 | last_modified | 마지막 수정 시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
+| 7 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼 |
+
+### chatroom
+
+- 관리영역: 채팅
+- 채팅방을 나타내는 테이블. (추후 정책 변경으로 인해 그룹 채팅 기능이 추가될 가능성에 대비해 chatroom 정의)
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | chatroom_id | 채팅방 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | chatroom_name | 채팅방명 | VARCHAR |  | N |  |  | 1:1 채팅일 경우 채팅 상대방 nickname |
+| 3 | creation_time | 생성 시간 | DATETIME |  | N |  | NOW() |  |
+| 4 | thumbnail_url | 썸네일 URL | VARCHAR |  | Y |  |  | 1:1 채팅일 경우 채팅 상대방 프로필 사진 |
+| 5 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+
+### chat_participation
+
+- 관리영역: 채팅
+- 회원의 채팅 참여 여부를 나타낸 테이블.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | chat_participation_id | 채팅 참여 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | chatroom_id | 채팅방 ID | BIGINT |  | N | FK [chatroom (chatroom_id)] |  |  |
+| 3 | parcipant_id | 참여자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 4 | is_disconnected | 연결 해제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+
+### chat_message
+
+- 관리영역: 채팅
+- 회원이 남긴 채팅을 저장한 테이블.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | chat_message_id | 채팅 메시지 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | chatroom_id | 채팅방 ID | BIGINT |  | N | FK [chatroom (chatroom_id)] |  | 채팅 메시지가 남겨진 채팅방 |
+| 3 | sender_id | 송신자 ID | VARCHAR |  | N | FK [members (member_id)] |  | 채팅 메시지를 보낸 회원 ID |
+| 4 | content | 메시지 내용 | VARCHAR |  | N |  |  |  |
+| 5 | creation_time | 채팅 시간 | DATETIME |  | N |  | NOW() |  |
+| 6 | is_delete | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼 |
+
+### read
+
+- 관리영역: 채팅
+- 회원이 채팅을 읽었는지 여부를 저장하는 테이블.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | chat_message_id | 채팅 메시지 ID | BIGINT |  | N | PK, FK [chat_message (chat_message_id)] |  | (채팅, reader) 쌍이 하나만 존재할 수 있기에 복합키로 선정 |
+| 2 | reader_id | 채팅 읽은 회원 ID | VARCHAR |  | N | PK, FK [members (member_id)] |  | (채팅, reader) 쌍이 하나만 존재할 수 있기에 복합키로 선정 |
+
+### notification
+
+- 관리영역: 알림
+- 회원에게 전송된 알림을 저장하는 테이블.
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | notificaiton_id | 알림 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | receiver_id | 알림 수신자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
+| 3 | logo_image_url | 로고 이미지 URL | VARCHAR |  | Y |  |  | 알림 로고 이미지 / NULL일 경우 기본 이미지 |
+| 4 | title | 알림 제목 | VARCHAR |  | N |  |  |  |
+| 5 | content | 알림 세부 내용 | VARCHAR |  | N |  |  |  |
+| 6 | notification_time | 알림 시간 | DATETIME |  | N |  | NOW() |  |
+| 7 | type | 알림 종류 | ENUM |  | N |  |  | MATCHING (매칭 알림) |
+| 8 | is_checked | 알림 체크 여부 | BOOLEAN |  | N |  | FALSE | 회원이 알림을 체크했는지 여부 |
+| 9 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
 ## 초기화 SQL
 ```sql
