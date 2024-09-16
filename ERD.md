@@ -248,46 +248,90 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- DB 스키마 정의 시작
 -- 추후 ERD 작성 후 필요한 테이블 다 추가할 예정
+-- 각 길이는 논의 후에 구체적으로 정한다 (여기 DDL 숫자만 바꾸면 돼서 추후에 쉽게 변경할 수 있을 듯)
 
 CREATE TABLE members
 (
-    member_id         VARCHAR(255) PRIMARY KEY,           -- 정책 확인 후 VARCHAR 크기 재조정
-    password          VARCHAR(255),                       -- 소셜 로그인 시 NULL
-    email             VARCHAR(255) UNIQUE NOT NULL,       -- 소셜 로그인 시 member_id와 email 같음
+    member_id         VARCHAR(40) PRIMARY KEY,                     -- 정책 확인 후 VARCHAR 크기 재조정
+    password          VARCHAR(40),                                 -- 소셜 로그인 시 NULL
+    email             VARCHAR(40) UNIQUE                 NOT NULL, -- 소셜 로그인 시 member_id와 email 같음
     role              ENUM ('ROLE_USER', 'ROLE_ADMIN') DEFAULT 'ROLE_USER',
     creation_time     DATETIME                         DEFAULT NOW(),
-    nickname          VARCHAR(255),
-    profile_image_url VARCHAR(255),
-    birth_date        DATE,
-    gender            ENUM ('MALE', 'FEMALE'),            -- 추후 정책에 따라 Gender 추가 가능
-    introduction      VARCHAR(255),                       -- 추후 재조정
-    fitness_level     ENUM ('ADVANCED', 'BEGINNER'),
-    companion_style   ENUM ('SMALL', 'GROUP'),
-    fitness_eagerness ENUM ('EAGER', 'LAZY'),
-    fitness_objective ENUM ('BULK_UP', 'RUNNING'),        -- 추후 ENUM 값 수정
-    fitness_kind      ENUM ('HIGH_STRESS', 'FUNCTIONAL'), -- 추후 ENUM 값 수정
-    deleted           BOOLEAN                          DEFAULT FALSE
+    nickname          VARCHAR(20)                        NOT NULL, -- 닉네임 최대 8자인데 2자 에누리
+    profile_url       VARCHAR(255),
+    -- address           VARCHAR(255), address는 통합 회의 후에 넣는 걸로
+    birth_date        DATE                               NOT NULL,
+    gender            ENUM ('MALE', 'FEMALE')            NOT NULL, -- 추후 정책에 따라 Gender 추가 가능
+    introduction      TEXT                               NOT NULL, -- 추후 재조정
+    fitness_level     ENUM ('ADVANCED', 'BEGINNER')      NOT NULL,
+    companion_style   ENUM ('SMALL', 'GROUP')            NOT NULL,
+    fitness_eagerness ENUM ('EAGER', 'LAZY')             NOT NULL,
+    fitness_objective ENUM ('BULK_UP', 'RUNNING')        NOT NULL, -- 추후 ENUM 값 수정
+    fitness_kind      ENUM ('HIGH_STRESS', 'FUNCTIONAL') NOT NULL, -- 추후 ENUM 값 수정
+    is_deleted        BOOLEAN                          DEFAULT FALSE
 );
 
-CREATE TABLE community
+CREATE TABLE matching
 (
-    community_id   BIGINT AUTO_INCREMENT PRIMARY KEY,
-    community_name VARCHAR(255),
-    deleted        BOOLEAN DEFAULT FALSE
+    matching_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    beginner_id VARCHAR(40) NOT NULL,
+    advanced_id VARCHAR(40) NOT NULL,
+    is_accepted BOOLEAN DEFAULT FALSE,
+    is_canceled BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (beginner_id) REFERENCES members (member_id),
+    FOREIGN KEY (advanced_id) REFERENCES members (member_id)
+);
+
+CREATE TABLE review
+(
+    review_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    reviewer_id   VARCHAR(40) NOT NULL,
+    reviewee_id   VARCHAR(40) NOT NULL,
+    description   TEXT        NOT NULL,
+    creation_time DATETIME DEFAULT NOW(),
+    last_modified DATETIME,
+    score         INTEGER     NOT NULL,
+    is_deleted    BOOLEAN  DEFAULT FALSE,
+    FOREIGN KEY (reviewer_id) REFERENCES members (member_id),
+    FOREIGN KEY (reviewee_id) REFERENCES members (member_id),
+    CONSTRAINT score_range CHECK (score >= 1 AND score <= 5)
+);
+
+CREATE TABLE spec
+(
+    spec_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    member_id   VARCHAR(40)  NOT NULL,
+    start_date  DATE         NOT NULL,
+    end_date    DATE,
+    is_current  BOOLEAN      NOT NULL,
+    title       VARCHAR(255) NOT NULL,
+    description TEXT         NOT NULL,
+    is_delete   BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (member_id) REFERENCES members (member_id)
 );
 
 CREATE TABLE post
 (
     post_id       BIGINT AUTO_INCREMENT PRIMARY KEY,
-    community_id  BIGINT       NOT NULL,
-    writer_id     VARCHAR(255) NOT NULL,
-    content       VARCHAR(255) DEFAULT '',
-    creation_time DATETIME     DEFAULT NOW(),
+    category      ENUM ('GYM_RECOMMENDATION', 'EXERCISE_CERTIFICATION', 'COUNSEL') NOT NULL,
+    writer_id     VARCHAR(40)                                                      NOT NULL,
+    title         VARCHAR(50)                                                      NOT NULL,
+    content       TEXT                                                             NOT NULL,
+    creation_time DATETIME DEFAULT NOW(),
     last_modified DATETIME,
-    view_count    BIGINT       DEFAULT 0,
-    deleted       BOOLEAN      DEFAULT FALSE,
-    FOREIGN KEY (community_id) REFERENCES community (community_id),
+    view_count    BIGINT   DEFAULT 0,
+    is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
+);
+
+CREATE TABLE likes
+(
+    like_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    member_id   VARCHAR(40) NOT NULL,
+    post_id     BIGINT      NOT NULL,
+    is_canceled BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (member_id) REFERENCES members (member_id),
+    FOREIGN KEY (post_id) REFERENCES post (post_id)
 );
 
 CREATE TABLE comment
@@ -295,10 +339,10 @@ CREATE TABLE comment
     comment_id    BIGINT AUTO_INCREMENT PRIMARY KEY,
     post_id       BIGINT       NOT NULL,
     writer_id     VARCHAR(255) NOT NULL,
-    content       VARCHAR(255) DEFAULT '',
-    creation_time DATETIME     DEFAULT NOW(),
+    content       TEXT         NOT NULL,
+    creation_time DATETIME DEFAULT NOW(),
     last_modified DATETIME,
-    deleted       BOOLEAN      DEFAULT FALSE,
+    is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (post_id) REFERENCES post (post_id),
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
 );
@@ -306,8 +350,10 @@ CREATE TABLE comment
 CREATE TABLE chatroom
 (
     chatroom_id   BIGINT AUTO_INCREMENT PRIMARY KEY,
-    chatroom_name VARCHAR(255),
-    creation_time DATETIME DEFAULT NOW()
+    chatroom_name VARCHAR(255) NOT NULL,
+    creation_time DATETIME DEFAULT NOW(),
+    thumbnail_url VARCHAR(255),
+    is_deleted    BOOLEAN  DEFAULT FALSE
 );
 
 CREATE TABLE chat_participation
@@ -315,6 +361,7 @@ CREATE TABLE chat_participation
     chat_participation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     chatroom_id           BIGINT       NOT NULL,
     participant_id        VARCHAR(255) NOT NULL,
+    is_disconnected       BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (chatroom_id) REFERENCES chatroom (chatroom_id),
     FOREIGN KEY (participant_id) REFERENCES members (member_id)
 );
@@ -324,9 +371,33 @@ CREATE TABLE chat_message
     chat_message_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     chatroom_id     BIGINT       NOT NULL,
     sender_id       VARCHAR(255) NOT NULL,
-    content         VARCHAR(255) DEFAULT '',
-    creation_time   DATETIME     DEFAULT NOW(),
+    content         TEXT         NOT NULL,
+    creation_time   DATETIME DEFAULT NOW(),
+    is_deleted      BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (chatroom_id) REFERENCES chatroom (chatroom_id),
     FOREIGN KEY (sender_id) REFERENCES members (member_id)
+);
+
+CREATE TABLE chat_read
+(
+    chat_message_id BIGINT      NOT NULL,
+    reader_id       VARCHAR(40) NOT NULL,
+    PRIMARY KEY (chat_message_id, reader_id),
+    FOREIGN KEY (chat_message_id) REFERENCES chat_message (chat_message_id),
+    FOREIGN KEY (reader_id) REFERENCES members (member_id)
+);
+
+CREATE TABLE notification
+(
+    notification_id   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    receiver_id       VARCHAR(40)  NOT NULL,
+    logo_image_url    VARCHAR(255),
+    title             VARCHAR(255) NOT NULL,
+    content           TEXT         NOT NULL,
+    notification_time DATETIME DEFAULT NOW(),
+    type              ENUM ('MATCHING'),
+    is_checked        BOOLEAN  DEFAULT FALSE,
+    is_deleted        BOOLEAN  DEFAULT FALSE,
+    FOREIGN KEY (receiver_id) REFERENCES members (member_id)
 );
 ```
