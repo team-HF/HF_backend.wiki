@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD (2)](https://github.com/user-attachments/assets/c51cfb99-4644-43b0-b472-f709b01f1ead)
+![HF_ERD (3)](https://github.com/user-attachments/assets/d22ba727-a0a1-487e-bb64-7189cbee818a)
 
 ## 테이블 정의서
 
@@ -100,11 +100,12 @@
 | 1 | post_id | 포스트 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
 | 2 | category | 카테고리 | ENUM |  | N |  |  | GYM_RECOMMENDATION (헬스장 추천), EXERCISE_CERTIFICATION (운동 인증), COUNSEL (고민/상담) |
 | 3 | writer_id | 작성자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
-| 4 | content | 내용 | VARCHAR |  | N |  |  |  |
-| 5 | creation_time | 작성 시간 | DATETIME |  | N |  | NOW() |  |
-| 6 | last_modified | 마지막 수정 시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
-| 7 | view_count | 조회수 | BIGINT |  | N |  | 0 |  |
-| 8 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+| 4 | title | 포스트 제목 | VARCHAR | 30 | N |  |  |  |
+| 5 | content | 내용 | VARCHAR |  | N |  |  |  |
+| 6 | creation_time | 작성 시간 | DATETIME |  | N |  | NOW() |  |
+| 7 | last_modified | 마지막 수정 시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
+| 8 | view_count | 조회수 | BIGINT |  | N |  | 0 |  |
+| 9 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
 ### like
 
