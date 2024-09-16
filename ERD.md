@@ -173,7 +173,7 @@
 | 5 | creation_time | 채팅 시간 | DATETIME |  | N |  | NOW() |  |
 | 6 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼 |
 
-### reads
+### chat_read
 
 - 관리영역: 채팅
 - 회원이 채팅을 읽었는지 여부를 저장하는 테이블.
