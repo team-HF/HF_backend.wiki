@@ -171,7 +171,7 @@
 | 3 | sender_id | 송신자 ID | VARCHAR |  | N | FK [members (member_id)] |  | 채팅 메시지를 보낸 회원 ID |
 | 4 | content | 메시지 내용 | VARCHAR |  | N |  |  |  |
 | 5 | creation_time | 채팅 시간 | DATETIME |  | N |  | NOW() |  |
-| 6 | is_delete | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼 |
+| 6 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼 |
 
 ### read
 
