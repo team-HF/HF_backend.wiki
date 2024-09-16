@@ -107,10 +107,10 @@
 | 8 | view_count | 조회수 | BIGINT |  | N |  | 0 |  |
 | 9 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
-### like
+### likes
 
 - 관리영역: 커뮤니티
-- 게시글에 대한 “좋아요”를 나타낸 테이블. (좋아요 중복을 방지하기 위해 좋아요 수 칼럼을 post 테이블에 추가하는 대신 like 테이블 정의)
+- 게시글에 대한 “좋아요”를 나타낸 테이블. (좋아요 중복을 방지하기 위해 좋아요 수 칼럼을 post 테이블에 추가하는 대신 likes 테이블 정의)
 
 | No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
