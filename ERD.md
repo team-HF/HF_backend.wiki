@@ -307,7 +307,7 @@ CREATE TABLE spec
     is_current  BOOLEAN      NOT NULL,
     title       VARCHAR(255) NOT NULL,
     description TEXT         NOT NULL,
-    is_delete   BOOLEAN DEFAULT FALSE,
+    is_deleted   BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (member_id) REFERENCES members (member_id)
 );
 
