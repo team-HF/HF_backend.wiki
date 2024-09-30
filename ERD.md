@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD (3)](https://github.com/user-attachments/assets/d22ba727-a0a1-487e-bb64-7189cbee818a)
+![HF_ERD](https://github.com/user-attachments/assets/069eed19-e290-402b-bbcf-63af9b9134e8)
 
 ## 테이블 정의서
 
@@ -111,13 +111,16 @@
 
 - 관리영역: 커뮤니티
 - 게시글에 대한 “좋아요”를 나타낸 테이블. (좋아요 중복을 방지하기 위해 좋아요 수 칼럼을 post 테이블에 추가하는 대신 likes 테이블 정의)
+- post_id가 NULL이고 comment_id가 NULL이 아닐 경우, 댓글에 대한 좋아요
+- comment_id가 NULL이고 post_id가 NULL이 아닐 경우, 글에 대한 좋아요
 
 | No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | like_id | 좋아요 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
 | 2 | member_id | 회원 ID | VARCHAR |  | N | FK [members (member_id)] |  | 좋아요를 누른 회원의 ID |
-| 3 | post_id | 포스트 ID | BIGINT |  | N | FK [post (post_id)] |  | 좋아요가 달린 포스트의 ID |
-| 4 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+| 3 | post_id | 포스트 ID | BIGINT |  | Y | FK [post (post_id)] |  | 좋아요가 달린 포스트의 ID |
+| 4 | comment_id | 댓글 ID | BIGINT | | Y | FK [comment (comment_id)] | 좋아요가 달린 포스트의 ID |
+| 5 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
 ### comment
 
@@ -307,7 +310,7 @@ CREATE TABLE spec
     is_current  BOOLEAN      NOT NULL,
     title       VARCHAR(255) NOT NULL,
     description TEXT         NOT NULL,
-    is_deleted   BOOLEAN DEFAULT FALSE,
+    is_deleted  BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (member_id) REFERENCES members (member_id)
 );
 
@@ -325,16 +328,6 @@ CREATE TABLE post
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
 );
 
-CREATE TABLE likes
-(
-    like_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
-    member_id   BIGINT NOT NULL,
-    post_id     BIGINT NOT NULL,
-    is_canceled BOOLEAN DEFAULT FALSE,
-    FOREIGN KEY (member_id) REFERENCES members (member_id),
-    FOREIGN KEY (post_id) REFERENCES post (post_id)
-);
-
 CREATE TABLE comment
 (
     comment_id    BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -346,6 +339,18 @@ CREATE TABLE comment
     is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (post_id) REFERENCES post (post_id),
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
+);
+
+CREATE TABLE likes
+(
+    like_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    member_id   BIGINT NOT NULL,
+    post_id     BIGINT,
+    comment_id  BIGINT,
+    is_canceled BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (member_id) REFERENCES members (member_id),
+    FOREIGN KEY (post_id) REFERENCES post (post_id),
+    FOREIGN KEY (comment_id) REFERENCES comment (comment_id)
 );
 
 CREATE TABLE chatroom
