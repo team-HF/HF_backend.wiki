@@ -113,6 +113,7 @@
 - 게시글에 대한 “좋아요”를 나타낸 테이블. (좋아요 중복을 방지하기 위해 좋아요 수 칼럼을 post 테이블에 추가하는 대신 likes 테이블 정의)
 - post_id가 NULL이고 comment_id가 NULL이 아닐 경우, 댓글에 대한 좋아요
 - comment_id가 NULL이고 post_id가 NULL이 아닐 경우, 글에 대한 좋아요
+- post_id와 comment_id가 둘 다 NULL일 수는 없음
 
 | No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
