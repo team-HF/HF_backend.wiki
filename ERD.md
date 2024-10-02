@@ -346,9 +346,10 @@ CREATE TABLE comment
 CREATE TABLE likes
 (
     like_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
-    member_id   BIGINT NOT NULL,
+    member_id   BIGINT                   NOT NULL,
     post_id     BIGINT,
     comment_id  BIGINT,
+    like_type   ENUM ('POST', 'COMMENT') NOT NULL,
     is_canceled BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (member_id) REFERENCES members (member_id),
     FOREIGN KEY (post_id) REFERENCES post (post_id),
