@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD](https://github.com/user-attachments/assets/069eed19-e290-402b-bbcf-63af9b9134e8)
+![HF_ERD (1)](https://github.com/user-attachments/assets/83220692-780d-4791-8b99-0b8413830881)
 
 ## 테이블 정의서
 
@@ -121,7 +121,8 @@
 | 2 | member_id | 회원 ID | VARCHAR |  | N | FK [members (member_id)] |  | 좋아요를 누른 회원의 ID |
 | 3 | post_id | 포스트 ID | BIGINT |  | Y | FK [post (post_id)] |  | 좋아요가 달린 포스트의 ID |
 | 4 | comment_id | 댓글 ID | BIGINT | | Y | FK [comment (comment_id)] | 좋아요가 달린 포스트의 ID |
-| 5 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+| 5 | like_type | 좋아요 타입 | ENUM | | N |  | Post에 대한 좋아요인지 댓글에 대한 좋아요인지 나타내는 ENUM (POST, COMMENT) |
+| 6 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
 ### comment
 
