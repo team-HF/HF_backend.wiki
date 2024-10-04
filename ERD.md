@@ -267,8 +267,6 @@ CREATE TABLE members
     role                   ENUM ('ROLE_MEMBER', 'ROLE_ADMIN') DEFAULT 'ROLE_MEMBER',
     creation_time          DATETIME                           DEFAULT NOW(),
     nickname               VARCHAR(20)                        NOT NULL, -- 닉네임 최대 8자인데 2자 에누리
-    phone_number           VARCHAR(13)                        NOT NULL,
-    is_phone_authenticated BOOLEAN                            DEFAULT FALSE,
     profile_url            VARCHAR(255),
     location               VARCHAR(255),
     birth_date             DATE                               NOT NULL,
