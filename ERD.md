@@ -1,5 +1,6 @@
 ## 다이어그램
-![HF_ERD (3)](https://github.com/user-attachments/assets/20b18da4-02e8-4649-bdc8-2c0e72a8699d)
+![HF_ERD](https://github.com/user-attachments/assets/fd4452c9-8940-4959-8a42-002dfa65fcec)
+
 
 ## 테이블 정의서
 
@@ -36,16 +37,17 @@
 | 7 | creation_time | 생성시간 | DATETIME |  | N |  | NOW() |  |
 | 8 | nickname | 닉네임 | VARCHAR | 8 | N |  |  |  |
 | 9 | profile_url | 프로필 사진 URL | VARCHAR |  | Y |  |  | NULL일 경우 기본 프로필 사진  |
-| 10 | location | 사용자 위치 | VARCHAR |  | N |  |  | 사용자의 현재 위치 |
-| 11 | birth_date | 생년월일 | DATE |  | N |  |  | 시스템 시간보다 미래일 수 없음 |
-| 12 | gender | 성별 | ENUM |  | N |  |  | MALE, FEMALE |
-| 13 | introduction | 한 줄 소개 | VARCHAR |  | N |  |  | 최대 몇 자인지 논의해야 함 |
-| 14 | fitness_level | 운동 레벨 | ENUM |  | N |  |  | BEGINNER (새싹), ADVANCED (고수) |
-| 15 | companion_style | 운동할 때 주로 누구랑? | ENUM |  | N |  |  | SMALL (소규모형), GROUP (그룹형) |
-| 16 | fitness_eagerness | 운동할 때 나는 평소? | ENUM |  | N |  |  | EAGER (의욕만렙형), LAZY (귀차니즘형) |
-| 17 | fitness_objective | 나의 운동 목적은? | ENUM |  | N |  |  | 벌크업 (BULK_UP), 러닝러닝 (RUNNING) |
-| 18 | fitness_kind | 주로 하고 있는 운동은? | ENUM |  | N |  |  | 고강도 운동 위주 (HIGH_STRESS), 기능성 피트니스 위주 (FUNCTIONAL) |
-| 19 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | 삭제된 레코드인지 여부 |
+| 10 | city | 시 | VARCHAR |  | N |  |  | 사용자가 현재 위치한 도시 / 도 (경기도, 충청도)일 수도 있음 |
+| 11 | district| 구 | VARCHAR |  | N |  |  | 사용자의 현재 구 (영등포구, 동대문구) / 군 (의성군)일 수도 있음 |
+| 12 | birth_date | 생년월일 | DATE |  | N |  |  | 시스템 시간보다 미래일 수 없음 |
+| 13 | gender | 성별 | ENUM |  | N |  |  | MALE, FEMALE |
+| 14 | introduction | 한 줄 소개 | VARCHAR |  | N |  |  | 최대 몇 자인지 논의해야 함 |
+| 15 | fitness_level | 운동 레벨 | ENUM |  | N |  |  | BEGINNER (새싹), ADVANCED (고수) |
+| 16 | companion_style | 운동할 때 주로 누구랑? | ENUM |  | N |  |  | SMALL (소규모형), GROUP (그룹형) |
+| 17 | fitness_eagerness | 운동할 때 나는 평소? | ENUM |  | N |  |  | EAGER (의욕만렙형), LAZY (귀차니즘형) |
+| 18 | fitness_objective | 나의 운동 목적은? | ENUM |  | N |  |  | 벌크업 (BULK_UP), 러닝러닝 (RUNNING) |
+| 19 | fitness_kind | 주로 하고 있는 운동은? | ENUM |  | N |  |  | 고강도 운동 위주 (HIGH_STRESS), 기능성 피트니스 위주 (FUNCTIONAL) |
+| 20 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | 삭제된 레코드인지 여부 |
 
 ### matching
 
