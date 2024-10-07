@@ -1,6 +1,5 @@
 ## 다이어그램
-![HF_ERD](https://github.com/user-attachments/assets/fd4452c9-8940-4959-8a42-002dfa65fcec)
-
+![HF_ERD](https://github.com/user-attachments/assets/a7b8ba65-a804-4887-af32-1b2a10abf200)
 
 ## 테이블 정의서
 
@@ -109,7 +108,8 @@
 | 6 | creation_time | 작성 시간 | DATETIME |  | N |  | NOW() |  |
 | 7 | last_modified | 마지막 수정 시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
 | 8 | view_count | 조회수 | BIGINT |  | N |  | 0 |  |
-| 9 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+| 9 | like_count | 좋아요 수 | BIGINT |  | N |  | 0 |  |
+| 10 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
 ### likes
 
@@ -332,6 +332,7 @@ CREATE TABLE post
     creation_time DATETIME DEFAULT NOW(),
     last_modified DATETIME,
     view_count    BIGINT   DEFAULT 0,
+    like_count    BIGINT   DEFAULT 0,
     is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
 );
