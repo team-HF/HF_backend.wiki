@@ -69,13 +69,15 @@
 | No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | review_id | 리뷰 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
-| 2 | reviewer_id | 리뷰어 ID | VARCHAR |  | N | FK[members (member_id)] |  | 리뷰를 남긴 회원 |
-| 3 | reviewee_id | 리뷰이 ID | VARCHAR |  | N | FK[members (member_id)] |  | 리뷰 대상 회원  |
-| 4 | description | 리뷰 내용 | VARCHAR |  | N |  |  | 리뷰 내용 |
-| 5 | creation_time | 리뷰 생성시간 | DATETIME |  | N |  | NOW() |  |
-| 6 | last_modified | 마지막 수정시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
-| 7 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
-| 8 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE |  |
+| 2 | reviewer_id | 리뷰어 ID | BIGINT |  | N | FK[members (member_id)] |  | 리뷰를 남긴 회원 |
+| 3 | reviewee_id | 리뷰이 ID | BIGINT |  | N | FK[members (member_id)] |  | 리뷰 대상 회원  |
+| 4 | matching_id | 매칭 ID | BIGINT |  | N | FK[matching (matching_id)] |  | 운동 고수와 운동 새싹 둘 다 리뷰를 남기면 매칭 종 |
+| 5 | description | 리뷰 내용 | VARCHAR |  | N |  |  | 리뷰 내용 |
+| 6 | creation_time | 리뷰 생성시간 | DATETIME |  | N |  | NOW() |  |
+| 7 | last_modified | 마지막 수정시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
+| 8 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
+| 9 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
+| 10 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE |  |
 
 ### spec
 
@@ -296,16 +298,19 @@ CREATE TABLE matching
 
 CREATE TABLE review
 (
-    review_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
-    reviewer_id   BIGINT  NOT NULL,
-    reviewee_id   BIGINT  NOT NULL,
-    description   TEXT    NOT NULL,
-    creation_time DATETIME DEFAULT NOW(),
-    last_modified DATETIME,
-    score         INTEGER NOT NULL,
-    is_deleted    BOOLEAN  DEFAULT FALSE,
+    review_id       BIGINT PRIMARY KEY AUTO_INCREMENT,
+    reviewer_id     BIGINT                    NOT NULL,
+    reviewee_id     BIGINT                    NOT NULL,
+    matching_id     BIGINT                    NOT NULL,
+    description     TEXT                      NOT NULL,
+    creation_time   DATETIME DEFAULT NOW(),
+    last_modified   DATETIME,
+    score           INTEGER                   NOT NULL,
+    evaluation_type ENUM ('GOOD', 'NOT_GOOD') NOT NULL,
+    is_deleted      BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (reviewer_id) REFERENCES members (member_id),
     FOREIGN KEY (reviewee_id) REFERENCES members (member_id),
+    FOREIGN KEY (matching_id) REFERENCES matching (matching_id),
     CONSTRAINT score_range CHECK (score >= 1 AND score <= 5)
 );
 
@@ -332,7 +337,6 @@ CREATE TABLE post
     creation_time DATETIME DEFAULT NOW(),
     last_modified DATETIME,
     view_count    BIGINT   DEFAULT 0,
-    like_count    BIGINT   DEFAULT 0,
     is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
 );
