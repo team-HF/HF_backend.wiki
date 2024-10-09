@@ -310,18 +310,26 @@ CREATE TABLE matching
 
 CREATE TABLE review
 (
-    review_id       BIGINT PRIMARY KEY AUTO_INCREMENT,
-    reviewer_id     BIGINT                    NOT NULL,
-    matching_id     BIGINT                    NOT NULL,
-    description     TEXT                      NOT NULL,
-    creation_time   DATETIME DEFAULT NOW(),
-    last_modified   DATETIME,
-    score           INTEGER                   NOT NULL,
-    evaluation_type ENUM ('GOOD', 'NOT_GOOD') NOT NULL,
-    is_deleted      BOOLEAN  DEFAULT FALSE,
+    review_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    reviewer_id   BIGINT  NOT NULL,
+    matching_id   BIGINT  NOT NULL,
+    description   TEXT    NOT NULL,
+    creation_time DATETIME DEFAULT NOW(),
+    last_modified DATETIME,
+    score         INTEGER NOT NULL,
+    is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (reviewer_id) REFERENCES members (member_id),
     FOREIGN KEY (matching_id) REFERENCES matching (matching_id),
     CONSTRAINT score_range CHECK (score >= 1 AND score <= 5)
+);
+
+CREATE TABLE review_evaluation
+(
+    review_evaluation_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    review_id            BIGINT                    NOT NULL,
+    evaluation_type      ENUM ('GOOD', 'NOT_GOOD') NOT NULL,
+    evaluation_detail    VARCHAR(255)              NOT NULL,
+    FOREIGN KEY (review_id) REFERENCES review (review_id)
 );
 
 CREATE TABLE spec
