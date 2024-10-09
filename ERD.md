@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD](https://github.com/user-attachments/assets/4671fe98-0a6a-40ee-8cbb-5fc8de0c4ffa)
+![HF_ERD (1)](https://github.com/user-attachments/assets/d97d36f5-615e-423b-8941-f109316e7698)
 
 ## 테이블 정의서
 
@@ -87,7 +87,7 @@
 | 1 | review_evaluation_id | 리뷰 평가 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
 | 2 | review_id | review ID | BIGINT |  | N | FK[review (review_id)] |  | |
 | 3 | evaluation_type | 평가 타입 | ENUM |  | N |  |  | 리뷰에 남길 수 있는 평가의 타입 - 좋아요(GOOD), 아쉬워요(NOT_GOOD) |
-| 4 | evaluation_detail | 평가 상세 | ENUM |  | N |  |  | 각 평가에 대해 남길 수 있는 상세 메시지 |
+| 4 | evaluation_detail | 평가 상세 | INTEGER |  | N |  |  | 각 평가에 대해 남길 수 있는 리뷰 메시지 항목의 ID |
 
 
 ### spec
@@ -326,7 +326,7 @@ CREATE TABLE review_evaluation
     review_evaluation_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     review_id            BIGINT                    NOT NULL,
     evaluation_type      ENUM ('GOOD', 'NOT_GOOD') NOT NULL,
-    evaluation_detail    VARCHAR(255)              NOT NULL,
+    evaluation_detail    INTEGER                   NOT NULL,
     FOREIGN KEY (review_id) REFERENCES review (review_id)
 );
 
