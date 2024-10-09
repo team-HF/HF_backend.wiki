@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD](https://github.com/user-attachments/assets/08383019-8d80-427f-8822-a88d33d25b8b)
+![HF_ERD (1)](https://github.com/user-attachments/assets/fc14f975-be34-43b4-b148-3654bb2e9862)
 
 ## 테이블 정의서
 
@@ -10,15 +10,16 @@
 | 1 | 회원관리, 마이페이지 | members | 회원 |
 | 2 | 매칭 기능 | matching | 매칭 |
 | 3 | 매칭 기능 | review | 리뷰 |
-| 4 | 매칭 기능 | spec | 스펙 |
-| 5 | 커뮤니티 | post | 포스트 (게시글) |
-| 6 | 커뮤니티 | like | 좋아요 |
-| 7 | 커뮤니티 | comment | 댓글 |
-| 8 | 채팅 | chatroom | 채팅방 |
-| 9 | 채팅 | chat_participation | 채팅 참여 |
-| 10 | 채팅 | chat_message | 채팅 메시지 |
-| 11 | 채팅 | read | 읽음 |
-| 12 | 알림 | notification | 알림 |
+| 4 | 매칭 기능 | review_evaluation | 리뷰 평 |
+| 5 | 매칭 기능 | spec | 스펙 |
+| 6 | 커뮤니티 | post | 포스트 (게시글) |
+| 7 | 커뮤니티 | like | 좋아요 |
+| 8 | 커뮤니티 | comment | 댓글 |
+| 9 | 채팅 | chatroom | 채팅방 |
+| 10 | 채팅 | chat_participation | 채팅 참여 |
+| 11 | 채팅 | chat_message | 채팅 메시지 |
+| 12 | 채팅 | read | 읽음 |
+| 13 | 알림 | notification | 알림 |
 
 ### members
 
@@ -75,8 +76,20 @@
 | 5 | creation_time | 리뷰 생성시간 | DATETIME |  | N |  | NOW() |  |
 | 6 | last_modified | 마지막 수정시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
 | 7 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
-| 8 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
-| 9 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE |  |
+| 8 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE |  |
+
+### review_evaluation
+
+- 관리영역: 매칭 기능, 마이페이지
+- Review의 상세 후기 (좋아요/아쉬워요 등)
+
+| No | Column ID | Column Name | Type | Length | Nullable | KEY | Default | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | review_evaluation_id | 리뷰 평가 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
+| 2 | review_id | review ID | BIGINT |  | N | FK[review (review_id)] |  | |
+| 3 | evaluation_type | 평가 타입 | ENUM |  | N |  |  | 리뷰에 남길 수 있는 평가의 타입 - 좋아요(GOOD), 아쉬워요(NOT_GOOD) |
+| 4 | evaluation_detail | 평가 상세 | ENUM |  | N |  |  | 각 평가에 대해 남길 수 있는 상세 메시지 |
+
 
 ### spec
 
