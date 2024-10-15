@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD (1)](https://github.com/user-attachments/assets/d97d36f5-615e-423b-8941-f109316e7698)
+![HF_ERD (1)](https://github.com/user-attachments/assets/fc46915d-a5cf-42bf-abd2-561f5df9353a)
 
 ## 테이블 정의서
 
@@ -47,7 +47,8 @@
 | 17 | fitness_eagerness | 운동할 때 나는 평소? | ENUM |  | N |  |  | EAGER (의욕만렙형), LAZY (귀차니즘형) |
 | 18 | fitness_objective | 나의 운동 목적은? | ENUM |  | N |  |  | 벌크업 (BULK_UP), 러닝러닝 (RUNNING) |
 | 19 | fitness_kind | 주로 하고 있는 운동은? | ENUM |  | N |  |  | 고강도 운동 위주 (HIGH_STRESS), 기능성 피트니스 위주 (FUNCTIONAL) |
-| 20 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | 삭제된 레코드인지 여부 |
+| 20 | review_score | 리뷰 평균 평점 | DOUBLE |  | |  | 0.0 |  |
+| 21 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | 삭제된 레코드인지 여부 |
 
 ### matching
 
@@ -75,7 +76,6 @@
 | 4 | creation_time | 리뷰 생성시간 | DATETIME |  | N |  | NOW() |  |
 | 5 | last_modified | 마지막 수정시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
 | 6 | score | 리뷰 평점 | INTEGER |  | N |  |  | 1 ~ 5 |
-| 7 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE |  |
 
 ### review_evaluation
 
@@ -293,6 +293,7 @@ CREATE TABLE members
     fitness_eagerness ENUM ('EAGER', 'LAZY')             NOT NULL,
     fitness_objective ENUM ('BULK_UP', 'RUNNING')        NOT NULL, -- 추후 ENUM 값 수정
     fitness_kind      ENUM ('HIGH_STRESS', 'FUNCTIONAL') NOT NULL, -- 추후 ENUM 값 수정
+    review_score      DOUBLE                             DEFAULT 0.0,
     is_deleted        BOOLEAN                            DEFAULT FALSE
 );
 
@@ -311,11 +312,11 @@ CREATE TABLE review
 (
     review_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
     reviewer_id   BIGINT  NOT NULL,
+    reviewee_id   BIGINT  NOT NULL,
     matching_id   BIGINT  NOT NULL,
     creation_time DATETIME DEFAULT NOW(),
     last_modified DATETIME,
     score         INTEGER NOT NULL,
-    is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (reviewer_id) REFERENCES members (member_id),
     FOREIGN KEY (matching_id) REFERENCES matching (matching_id),
     CONSTRAINT score_range CHECK (score >= 1 AND score <= 5)
@@ -326,7 +327,7 @@ CREATE TABLE review_evaluation
     review_evaluation_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     review_id            BIGINT                    NOT NULL,
     evaluation_type      ENUM ('GOOD', 'NOT_GOOD') NOT NULL,
-    evaluation_detail    INTEGER                   NOT NULL,
+    evaluation_detail_id INTEGER                   NOT NULL,
     FOREIGN KEY (review_id) REFERENCES review (review_id)
 );
 
