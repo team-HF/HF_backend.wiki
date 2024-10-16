@@ -1,5 +1,5 @@
 ## 다이어그램
-![HF_ERD (1)](https://github.com/user-attachments/assets/fc46915d-a5cf-42bf-abd2-561f5df9353a)
+![HF_ERD](https://github.com/user-attachments/assets/ed17312f-77a3-4019-9ede-1432a451e80b)
 
 ## 테이블 정의서
 
@@ -60,8 +60,10 @@
 | 1 | matching_id | 매칭 ID | BIGINT |  | N | PK | AUTO_INCREMENT |  |
 | 2 | beginner_id | 초심자 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
 | 3 | advanced_id | 운동 고수 ID | VARCHAR |  | N | FK [members (member_id)] |  |  |
-| 4 | is_accepted | 수락 여부 | BOOLEAN |  | N |  | FALSE |  |
-| 5 | is_canceled | 취소 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
+| 4 | status | 매칭 상태 | ENUM |  | N |  | 'PENDING' | Enum: 'PENDING' (대기 중), 'ACCEPTED' (수락됨), 'REJECTED' (거절됨), 'FINISHED' (종료됨) |
+| 5 | meeting_time | 만남시간 | DATETIME |  | N |  |  | 매칭 시 만나기로 한 시간 |
+| 6 | creation_time | 생성 시간 | DATETIME |  | N |  | NOW() |  |
+| 7 | finish_time | 종료시간 | DATETIME|  | Y |  |  | 매칭이 종료된 시간 |
 
 ### review
 
@@ -303,8 +305,8 @@ CREATE TABLE matching
     matching_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     beginner_id BIGINT NOT NULL,
     advanced_id BIGINT NOT NULL,
-    is_accepted BOOLEAN DEFAULT FALSE,
-    is_canceled BOOLEAN DEFAULT FALSE,
+    status      ENUM('PENDING', 'ACCEPTED', 'REJECTED', 'FINISHED') DEFAULT 'PENDING',
+    
     FOREIGN KEY (beginner_id) REFERENCES members (member_id),
     FOREIGN KEY (advanced_id) REFERENCES members (member_id)
 );
