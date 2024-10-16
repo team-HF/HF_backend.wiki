@@ -121,7 +121,7 @@
 | 6 | creation_time | 작성 시간 | DATETIME |  | N |  | NOW() |  |
 | 7 | last_modified | 마지막 수정 시간 | DATETIME |  | Y |  |  | NULL일 경우 수정되지 않음 |
 | 8 | view_count | 조회수 | BIGINT |  | N |  | 0 |  |
-| 9 | like_count | 좋아요 수 | BIGINT |  | N |  | 0 |  |
+| 9 | likes_count | 좋아요 수 | BIGINT |  | N |  | 0 |  |
 | 10 | is_deleted | 삭제 여부 | BOOLEAN |  | N |  | FALSE | Soft Delete를 위한 칼럼 |
 
 ### likes
@@ -283,8 +283,9 @@ CREATE TABLE members
     creation_time     DATETIME                           DEFAULT NOW(),
     nickname          VARCHAR(20)                        NOT NULL, -- 닉네임 최대 8자인데 2자 에누리
     profile_url       VARCHAR(255),
-    city              VARCHAR(255)                       NOT NULL,
-    district          VARCHAR(255)                       NOT NULL,
+    cd1               CHAR(2)                            NOT NULL,
+    cd2               CHAR(3)                            NOT NULL,
+    cd3               CHAR(3)                            NOT NULL,
     birth_date        DATE                               NOT NULL,
     gender            ENUM ('MALE', 'FEMALE')            NOT NULL, -- 추후 정책에 따라 Gender 추가 가능
     introduction      TEXT                               NOT NULL, -- 추후 재조정
@@ -353,6 +354,7 @@ CREATE TABLE post
     content       TEXT                                                               NOT NULL,
     creation_time DATETIME DEFAULT NOW(),
     last_modified DATETIME,
+    likes_count   BIGINT   DEFAULT 0,
     view_count    BIGINT   DEFAULT 0,
     is_deleted    BOOLEAN  DEFAULT FALSE,
     FOREIGN KEY (writer_id) REFERENCES members (member_id)
