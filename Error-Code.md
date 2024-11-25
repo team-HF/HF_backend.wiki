@@ -1,26 +1,73 @@
-# 개요
+# ErrorResponse 형식
+```
+{
+    status : 40401,
+    errorCode : "CMT001",
+    message : "존재하지 않는 댓글입니다.",
+    detail : "commentId : 3"
+}
+```
 
-HTTP Status Code만으로는 우리 앱 도메인에 적합한 에러 코드를 모두 표현해낼 수 없다. SNS 앱을 예시로 들자면, 403 Forbidden 에러가 났다고 했을 때 그것이 다른 사람이 작성한 게시글을 수정 혹은 삭제 요청을 보내서 그런 것인지, 비공개된 사용자의 프로필을 조회하는 요청을 보내서 그런 것인지 HTTP Status만으로는 알 수 없다.
-그래서 우리 도메인 Specific한 에러 코드를 작성한다.
+# Error code
 
-# 구조
+## Comment
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| COMMENT_NOT_FOUND | 40401 | CMT001 | 존재하지 않는 댓글입니다. |
+| POST_NOT_EXISTS | 40402 | CMT002 | 존재하지 않는 포스트입니다. |
+| MEMBER_NOT_EXISTS | 40403 | CMT003 | 존재하지 않는 회원입니다. |
+| PARENT_COMMENT_NOT_FOUND | 40404 | CMT004 | 존재하지 않는 댓글에 대한 답글입니다. |
 
-에러 코드는 (일단) 세 자리 수로 나타낸다. 백의 자리 숫자는 코드의 타입을 나타내고, 일의 자리 숫자와 십의 자리 숫자는 해당 타입 내의 Identifier가 된다.
-에러 코드는 기능별로 분류된다.
+## Coupon
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| MEMBER_NOT_FOUND | 40401 | CPN001 | 해당 회원이 존재하지 않습니다 |
 
-- 100 ~ 199: 인증/권한 관련 오류
-- 200 ~ 299: 회원정보 관련 오류
-- 300 ~ 399: 커뮤니티 관련 오류
-- 400 ~ 499: 마이페이지 관련 오류
-- 500 ~ 599: 채팅 관련 오류
-- 600 ~ 699: 알림 관련 오류
+## Like
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| LIKE_NOT_EXISTS | 40401 | LIKE001 | 존재하지 않는 Like |
+| DUPLICATE_LIKE_ATTEMPTION | 40001 | LIKE002 | 한 회원에 한 게시물에 대해 중복해서 좋아요를 남기려 함 memberId=[number], postId=[number] |
+| POST_OR_MEMBER_NOT_EXISTS | 40002 | LIKE003 | 해당 글 또는 회원이 존재하지 않습니다. memberId=[number], postId=[number] |
 
-일단 이렇게 생각해 놨다.
+## Matching
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| MEMBER_NOT_FOUND | 40401 | MAT001 | 해당 회원이 존재하지 않습니다 |
+| OUT_OF_LIMIT_MATCHING_REQUEST | 40001 | MAT002 | 중복된 매칭이 있습니다 |
 
-# 에러코드 목록
-(계속 추가 예정)
+## Member
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| MEMBER_CREATION_VALIDATION_ERROR | 40001 | MB001 | 회원 등록 에러 |
+| FITNESS_LEVEL_UPDATE_NOT_ALLOWED | 40002 | MB002 | 운동 레벨 변경 거부 |
 
-## 100: 인증/권한 관련 오류
-- 100: 인증되지 않은 사용자
-- 101: 인증된 사용자이나 인가되지 않은 접근일 경우
-- 101: 내 정보가 아닌 다른 사람의 정보를 조회하려고 했을 때
+## Review
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| MATCHING_NOT_FOUND | 40001 | RV001 | 리뷰를 남기려는 매칭이 존재하지 않음 |
+| MEMBER_NOT_FOUND | 40002 | RV002 | 리뷰를 남기려는 회원이 존재하지 않음 |
+| INVALID_EVALUATIONS | 40003 | RV003 | 리뷰 평가가 적합하지 않습니다. |
+| REVIEW_BEFORE_MEETING | 40004 | RV004 | 미팅 성사 이전에 리뷰를 남길 수 없습니다 |
+| ILLEGAL_MATCHING_STATE | 40005 | RV005 | 리뷰를 남길 수 있는 매칭 상태가 아닙니다 |
+| DUPLICATE_REVIEW | 40006 | RV006 | 리뷰를 중복해서 올릴 수 없습니다 |
+
+## Spec
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| MEMBER_NOT_FOUND | 40401 | SP001 | 해당 회원이 존재하지 않습니다 |
+
+## Wish
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| FORBIDDEN_WISH_DELETE | 40301 | WISH001 | 찜을 삭제할 권한이 없습니다. |
+| WISH_NOT_FOUND | 40401 | WISH002 | 존재하지 않는 찜입니다. |
+| DUPLICATE_WISH | 40402 | WISH003 | 이미 존재하는 찜입니다. |
+
+## Post
+| Error name | Error status | Error code | Message |
+| --- | --- | --- | --- |
+| INVALID_REQUEST_FORMAT | 40001 | POST001 | 요청 형식이 잘못되었습니다. |
+| POST_NOT_FOUND | 40401 | POST002 | 존재하지 않는 글입니다. |
+| FORBIDDEN_UPDATE | 40301 | POST003 | 해당 게시글을 수정할 권한이 없습니다. |
+| FORBIDDEN_DELETE | 40302 | POST004 | 해당 게시글을 삭제할 권한이 없습니다. |
